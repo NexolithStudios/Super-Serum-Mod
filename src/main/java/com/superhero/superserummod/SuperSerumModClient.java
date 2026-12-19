@@ -4,6 +4,8 @@ import com.superhero.superserummod.client.*;
 import com.superhero.superserummod.client.codex.MachineRecipePageRenderer;
 import com.superhero.superserummod.client.debug.DebugLogAppender;
 import com.superhero.superserummod.client.debug.DebugMenu;
+import com.superhero.superserummod.client.portal.PortalRenderTypes;
+import com.superhero.superserummod.client.portal.PortalView;
 import com.superhero.superserummod.client.renderer.SonicBoomRenderer;
 import com.superhero.superserummod.client.renderer.TimePortalRenderer;
 import com.superhero.superserummod.client.renderer.TimeRemnantRenderer;
@@ -53,6 +55,7 @@ public class SuperSerumModClient {
     modEventBus.addListener(SuperSerumModClient::registerItemColors);
     modEventBus.addListener(ModKeyMappings::register);
     modEventBus.addListener(SuperSerumModClient::registerGuiLayers);
+    modEventBus.addListener(PortalRenderTypes::registerShaders);
     NeoForge.EVENT_BUS.addListener(PowerKeyHandler::onClientTick);
     NeoForge.EVENT_BUS.addListener(FlightController::onPlayerTick);
     NeoForge.EVENT_BUS.addListener(FlightController::onComputeFov);
@@ -94,6 +97,8 @@ public class SuperSerumModClient {
     NeoForge.EVENT_BUS.addListener(SwarmControls::onPlayerTick);
     NeoForge.EVENT_BUS.addListener(SwarmControls::onInteract);
     NeoForge.EVENT_BUS.addListener(SwarmControls::onMovementInput);
+    NeoForge.EVENT_BUS.addListener(PortalView::onRenderFrame);
+    NeoForge.EVENT_BUS.addListener(PortalView::onRenderLevelStage);
   }
 
   private static void registerScreens(RegisterMenuScreensEvent event) {

@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.superhero.superserummod.SuperSerumMod;
+import com.superhero.superserummod.client.portal.PortalRenderTypes;
+import com.superhero.superserummod.client.portal.PortalView;
 import com.superhero.superserummod.entity.TimePortal;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -63,6 +65,13 @@ public class TimePortalRenderer extends EntityRenderer<TimePortal> {
     pose.mulPose(Axis.YP.rotationDegrees(-portal.getYRot()));
     pose.scale(open, open, 1);
 
+    if (PortalView.shows(portal)) {
+      view(pose.last().pose(), buffers.getBuffer(PortalRenderTypes.VIEW));
+    }
+    if (portal.link() >= 0) {
+      pose.scale(1, 1, -1);
+    }
+
     hole(
       pose,
       buffers.getBuffer(RenderType.entityTranslucent(WHITE)),
@@ -81,6 +90,20 @@ public class TimePortalRenderer extends EntityRenderer<TimePortal> {
   }
 
   // ---- pieces ----
+
+  /** The front face of a linked portal: the world on the other side (see PortalView) */
+  private static void view(Matrix4f m, VertexConsumer vc) {
+    float radius = R * 0.97f;
+    float z = -0.002f; // just in front of the rim
+    for (int i = 0; i < SEGMENTS; i++) {
+      float a0 = angle(i);
+      float a1 = angle(i + 1);
+      // wound to face the front (-Z), so the back of the portal keeps its tunnel
+      vc.addVertex(m, 0, 0, z);
+      vc.addVertex(m, Mth.cos(a1) * radius, Mth.sin(a1) * radius, z);
+      vc.addVertex(m, Mth.cos(a0) * radius, Mth.sin(a0) * radius, z);
+    }
+  }
 
   /** The dark back wall of the tunnel */
   private static void hole(PoseStack pose, VertexConsumer vc, boolean evil) {

@@ -202,8 +202,23 @@ public final class TimeRemnants {
       );
 
     int life = TimeRemnant.SWITCH_END + TimePortal.CLOSE_TICKS; // starts closing as the walk ends
-    TimePortal.open(level, yourPortal, yourYaw, life, false);
-    TimePortal.open(level, theirPortal, theirYaw, life, false);
+    TimePortal yours = TimePortal.open(
+      level,
+      yourPortal,
+      yourYaw,
+      life,
+      false
+    );
+    TimePortal theirs = TimePortal.open(
+      level,
+      theirPortal,
+      theirYaw,
+      life,
+      false
+    );
+    if (yours != null && theirs != null) {
+      TimePortal.link(yours, theirs);
+    }
 
     remnant.startSwitch(theirYaw, yourPortal, yourYaw + 180);
     SWAPS.add(

@@ -26,6 +26,8 @@ public class TimePortal extends Entity {
     SynchedEntityData.defineId(TimePortal.class, EntityDataSerializers.INT);
   private static final EntityDataAccessor<Boolean> EVIL =
     SynchedEntityData.defineId(TimePortal.class, EntityDataSerializers.BOOLEAN);
+  private static final EntityDataAccessor<Integer> LINK =
+    SynchedEntityData.defineId(TimePortal.class, EntityDataSerializers.INT);
 
   public TimePortal(EntityType<? extends TimePortal> type, Level level) {
     super(type, level);
@@ -78,6 +80,12 @@ public class TimePortal extends Entity {
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(LIFE, 40);
     builder.define(EVIL, false);
+    builder.define(LINK, -1);
+  }
+
+  public static void link(TimePortal a, TimePortal b) {
+    a.entityData.set(LINK, b.getId());
+    b.entityData.set(LINK, a.getId());
   }
 
   public int life() {
@@ -86,6 +94,10 @@ public class TimePortal extends Entity {
 
   public boolean isEvil() {
     return entityData.get(EVIL);
+  }
+
+  public int link() {
+    return entityData.get(LINK);
   }
 
   /** Start closing now (if it wasn't about to anyway) */
@@ -158,6 +170,10 @@ public class TimePortal extends Entity {
 
   public Vec3 center() {
     return position().add(0, RADIUS, 0);
+  }
+
+  public Vec3 facing() {
+    return Vec3.directionFromRotation(0, getYRot());
   }
 
   /** World position of a point on the rim, the same rotation the renderer uses */
