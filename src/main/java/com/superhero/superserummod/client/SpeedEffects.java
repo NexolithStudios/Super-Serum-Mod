@@ -105,6 +105,30 @@ public final class SpeedEffects {
           );
         }
       }
+
+      // sparks while running on lava
+      if (level.getFluidState(under).is(FluidTags.LAVA) && !player.isInLava()) {
+        for (int i = 0; i < 2; i++) {
+          level.addParticle(
+            ParticleTypes.LAVA,
+            from.x + (random.nextDouble() - 0.5),
+            from.y + 0.1,
+            from.z + (random.nextDouble() - 0.5),
+            0,
+            0,
+            0
+          );
+        }
+      }
+      level.addParticle(
+        ParticleTypes.FLAME,
+        from.x,
+        from.y + 0.1,
+        from.z,
+        0,
+        0.05,
+        0
+      );
     }
   }
 

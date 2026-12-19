@@ -3,6 +3,7 @@ package com.superhero.superserummod.datagen.codex;
 import com.klikli_dev.modonomicon.api.datagen.SingleBookSubProvider;
 import com.klikli_dev.modonomicon.api.datagen.book.BookModel;
 import com.superhero.superserummod.SuperSerumMod;
+import com.superhero.superserummod.compat.codex.CodexPages;
 import com.superhero.superserummod.registry.ModItems;
 import java.util.function.BiConsumer;
 import net.minecraft.world.item.Items;
@@ -204,6 +205,7 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
               "Burns furnace fuel to crush **Raw Superium** into two **Superium Powder**."
             )
             .crafting("", "hydraulic_press")
+            .machine(CodexPages.PRESSING, "", "pressing/superium_powder")
             .generate('p');
           var mixer = c
             .entry("mixer", "Mixer", "Dissolving", ModItems.MIXER.get())
@@ -213,6 +215,7 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
               "Mixes 2 Superium Powder and 1 Superium Catalyst into 250 mB of water to make 250 mB of **Superium Solution**. Pipe or bucket water in."
             )
             .crafting("", "mixer")
+            .machine(CodexPages.MIXING, "", "mixing/superium_solution")
             .generate('m');
           var crystallizer = c
             .entry(
@@ -227,6 +230,11 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
               "Slowly grows 250 mB of Superium Solution into one **Refined Superium** crystal."
             )
             .crafting("", "crystallizer")
+            .machine(
+              CodexPages.CRYSTALLIZING,
+              "",
+              "crystallizing/refined_superium"
+            )
             .generate('c');
           c
             .entry(
@@ -241,6 +249,12 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
               "Spins **Refined Superium**, a **Glass Vial** and a **modifier** into a serum. The modifier decides which power the serum gives. See the Serums section."
             )
             .crafting("", "centrifuge")
+            .machine(
+              CodexPages.CENTRIFUGING,
+              "The modifier decides the power.",
+              "centrifuging/flight",
+              "centrifuging/super_speed"
+            )
             .generate('f');
         }
       )
@@ -265,6 +279,24 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
             .text(
               "Modifiers",
               "Put one of these in the Centrifuge's modifier slot:\\\\- Phantom Membrane: **Flight**\\\\- Sugar: **Super Speed**\\\\- Rabbit's Foot: **Super Jump**\\\\- Blaze Powder: **Super Strength**\\\\- Eye of Ender: **Laser Eyes**"
+            )
+            .machine(
+              CodexPages.CENTRIFUGING,
+              "",
+              "centrifuging/flight",
+              "centrifuging/super_speed"
+            )
+            .machine(
+              CodexPages.CENTRIFUGING,
+              "",
+              "centrifuging/super_jump",
+              "centrifuging/super_strength"
+            )
+            .machine(
+              CodexPages.CENTRIFUGING,
+              "",
+              "centrifuging/laser_eyes",
+              "centrifuging/swarm"
             )
             .generate('s');
           c
@@ -305,6 +337,7 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
               "Neutralizer",
               "Centrifuge Refined Superium with a **Milk Bucket**. It never botches. Injecting it removes **all** your powers and clears every effect."
             )
+            .machine(CodexPages.CENTRIFUGING, "", "centrifuging/neutralizer")
             .generate('n');
           c
             .entry(
@@ -315,7 +348,7 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
             )
             .after(serum)
             .crafting(
-              "The Swarm Catalyst needs a **Nehter Star**, six **Echo Shards** and two **Totems of Undying**.",
+              "The Swarm Catalyst needs a **Nether Star**, six **Echo Shards** and two **Totems of Undying**.",
               "swarm_catalyst"
             )
             .text(
@@ -334,7 +367,7 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
         "powers",
         "Powers",
         Items.FEATHER,
-        new String[] { "_k_f_", "___s_", "___a_" },
+        new String[] { "_k_f_j_", "___s_t_", "___a_l_", "_____w_" },
         c -> {
           var keys = c
             .entry("keys", "Using Powers", "Power slots", Items.LEVER)
@@ -361,7 +394,7 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
             .after(keys)
             .text(
               "Speed Levels",
-              "Super Speed has **10 levels**. Use **=** and **-**, or hold **Left Alt** and scroll.\\\\At high levels you can run on water, run up walls, ram mobs out of your way and dodge attacks."
+              "Super Speed has **10 levels**. Use **=** and **-**, or hold **Left Alt** and scroll.\\\\At high levels you can run on water (and from level 6, across **lava**), run up walls, ram mobs out of your way and dodge attacks."
             )
             .generate('s');
           c
@@ -374,9 +407,59 @@ public class SuperiumCodexBook extends SingleBookSubProvider {
             .after(speed)
             .text(
               "The Wheel",
-              "Hold **R** to open the wheel and pick an ability. Tap **R** to use it again.\\\\- **Phasing**: run through blocks\\\\- **Slow Motion**: the world slows around you\\\\- **Lightning**: throw a bolt\\\\- **Tornado**: whip up a vortex"
+              "Hold **R** to open the wheel and pick an ability. Tap **R** to use it again.\\\\- **Phasing**: run through blocks\\\\- **Time Remnant**: call a copy of yourself from the future. *Careful: now and then something else comes through the portal*\\\\- **Lightning**: throw a bolt\\\\- **Tornado**: whip up a vortex\\\\- **Rewind**: race back through the last 5 seconds and heal"
             )
             .generate('a');
+          c
+            .entry("jump", "Super Jump", "Launch yourself", Items.RABBIT_FOOT)
+            .after(keys)
+            .text(
+              "Super Jump",
+              "Hold the power's key to **charge**: you crouch and a bar fills over 1.5 seconds. Let go to launch. A tap jumps about 4 blocks, a full charge about 40, pushing you the way you look.\\\\You take **no fall damage** after a super jump, and landing from high up sends out a **shockwave** that knocks mobs back."
+            )
+            .generate('j');
+          c
+            .entry(
+              "strength",
+              "Super Strength",
+              "Lift anything",
+              Items.BLAZE_POWDER
+            )
+            .after(keys)
+            .text(
+              "Power Mode",
+              "Toggle Super Strength on to hit much harder, knock mobs further and mine **3x faster**."
+            )
+            .text(
+              "Lifting and Throwing",
+              "With it on and an **empty hand**, right-click a mob to lift it. Small mobs go in your arms, medium ones on your shoulders, big ones over your head.\\\\Right-click again to **throw** it where you look. It gets hurt when it hits something. Bosses and players can't be lifted."
+            )
+            .text(
+              "Ground Slam",
+              "**Sneak while falling** to slam into the ground. You take no fall damage, and the shockwave hits everything around you."
+            )
+            .generate('t');
+          c
+            .entry("laser", "Laser Eyes", "Burning gaze", Items.ENDER_EYE)
+            .after(keys)
+            .text(
+              "Laser Eyes",
+              "Hold the key to fire two beams from your eyes, up to 32 blocks. They burn and **set mobs on fire**, and slowly melt **glass, leaves and ice**.\\\\The bar next to the power shows the **heat**. Fire for too long and your eyes **overheat**: the beams cut out until they cool down."
+            )
+            .generate('l');
+          c
+            .entry(
+              "swarm",
+              "Swarm",
+              "Become the swarm",
+              ModItems.SWARM_CATALYST.get()
+            )
+            .after(keys)
+            .text(
+              "Swarm",
+              "Toggle Swarm and your skin pops out into cubes: you become a living voxel version of yourself. Run and you shed voxels, land hard and you splash.\\\\- **Sneak**: fold into a cube that fits through 1-block holes\\\\- Walk into bars, fences, doors or slabs to **squeeze** through\\\\- **H**: crawl along walls and ceilings\\\\- **J**, aim, **J**: fly up to 50 blocks and rebuild there\\\\- **Left click** a mob: smother it\\\\Arrows pass through you, falls do half damage, and neither falls nor explosions can kill you."
+            )
+            .generate('w');
         }
       )
         .generate()

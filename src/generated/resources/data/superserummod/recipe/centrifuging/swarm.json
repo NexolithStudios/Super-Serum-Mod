@@ -1,0 +1,22 @@
+{
+  "type": "superserummod:centrifuging",
+  "base": {
+    "item": "superserummod:refined_superium"
+  },
+  "botch_chance": 0.25,
+  "container": {
+    "item": "superserummod:glass_vial"
+  },
+  "modifier": {
+    "item": "superserummod:swarm_catalyst"
+  },
+  "result": {
+    "components": {
+      "superserummod:serum": {
+        "power": "swarm"
+      }
+    },
+    "count": 1,
+    "id": "superserummod:superium_serum"
+  }
+}

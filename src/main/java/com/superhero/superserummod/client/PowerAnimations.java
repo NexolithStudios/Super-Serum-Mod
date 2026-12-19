@@ -10,6 +10,8 @@ import com.zigythebird.playeranim.animation.PlayerRawAnimationBuilder;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import java.util.Map;
@@ -42,10 +44,11 @@ public final class PowerAnimations {
   }
 
   private static final class State {
-
     Anim current = Anim.NONE;
     boolean carrying;
     boolean slamming;
+    int firstPersonTicks; // throw / landing still showing in first persion
+    boolean rising; // in the air after a super jump
   }
 
   private static final Map<AbstractClientPlayer, State> STATES =
@@ -58,10 +61,22 @@ public final class PowerAnimations {
     PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
       LAYER,
       1500,
-      player ->
-        new PlayerAnimationController(player, (controller, state, setter) ->
-          PlayState.STOP
-        )
+      player -> {
+        PlayerAnimationController controller = new PlayerAnimationController(
+          player,
+          (c, state, setter) -> PlayState.STOP
+        );
+        // carry and throw show your arms in first person too
+        controller.setFirstPersonModeHandler(c ->
+          showsInFirstPerson(player)
+            ? FirstPersonMode.THIRD_PERSON_MODEL
+            : FirstPersonMode.NONE
+        );
+        controller.setFirstPersonConfiguration(
+          new FirstPersonConfiguration(true, true, true, true)
+        );
+        return controller;
+      }
     );
   }
 
@@ -75,6 +90,13 @@ public final class PowerAnimations {
     }
   }
 
+  public static String debugInfo(
+    net.minecraft.world.entity.player.Player player
+  ) {
+    State state = STATES.get(player);
+    return state == null ? "none" : state.current.name();
+  }
+
   private static void update(AbstractClientPlayer player) {
     if (
       !(PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof
@@ -83,40 +105,52 @@ public final class PowerAnimations {
       return;
     }
     State state = STATES.computeIfAbsent(player, p -> new State());
+    if (state.firstPersonTicks > 0) {
+      state.firstPersonTicks--;
+    }
     PlayerPowers powers = player.getData(ModAttachments.POWERS);
     double dy = player.getY() - player.yo;
     LivingEntity carried =
       player.getFirstPassenger() instanceof LivingEntity mob ? mob : null;
-    boolean slamming =
-      powers.isActive(Power.SUPER_STRENGTH) &&
-      !player.onGround() &&
-      player.isShiftKeyDown() &&
-      dy < -0.8;
+    PoseOwner owner = PoseOwner.of(player);
+    boolean slamming = owner == PoseOwner.SLAM;
+    boolean ours = owner != PoseOwner.FLIGHT && owner != PoseOwner.SWARM;
 
     // one-shots when something just ended
-    if (state.carrying && carried == null) {
+    if (ours && state.carrying && carried == null) {
+      state.firstPersonTicks = 10;
       playOnce(controller, state, "strength_throw");
-    } else if (state.slamming && !slamming && player.onGround()) {
+    } else if (ours && state.slamming && !slamming && player.onGround()) {
       playOnce(controller, state, "strength_slam_land");
     }
     state.carrying = carried != null;
     state.slamming = slamming;
 
-    Anim wanted;
-    if (powers.isActive(Power.SUPER_JUMP)) {
-      wanted = Anim.JUMP_CHARGE;
-    } else if (carried != null) {
-      wanted = switch (CarryPose.of(carried)) {
+    Anim wanted = switch (owner) {
+      case JUMP_CHARGE -> Anim.JUMP_CHARGE;
+      case CARRY -> switch (CarryPose.of(carried)) {
         case ARMS -> Anim.CARRY_ARMS;
         case SHOULDERS -> Anim.CARRY_SHOULDERS;
         case OVERHEAD -> Anim.CARRY_OVERHEAD;
       };
-    } else if (slamming) {
-      wanted = Anim.SLAM_FALL;
-    } else if (powers.has(Power.SUPER_JUMP) && !player.onGround() && dy > 0.5) {
-      wanted = Anim.JUMP_RISE;
-    } else {
-      wanted = Anim.NONE;
+      case SLAM -> Anim.SLAM_FALL;
+      case VANILLA -> powers.has(Power.SUPER_JUMP) &&
+      !player.onGround() &&
+      dy > 0.5
+        ? Anim.JUMP_RISE
+        : Anim.NONE;
+      case FLIGHT, SWARM -> Anim.NONE;
+    };
+
+    if (slamming) {
+      state.rising = false; // the slam handles this landing
+    } else if (wanted == Anim.JUMP_RISE) {
+      state.rising = true;
+    } else if (state.rising && player.onGround()) {
+      state.rising = false;
+      if (ours) {
+        playOnce(controller, state, "super_jump_land");
+      }
     }
 
     if (wanted == state.current) {
@@ -158,5 +192,16 @@ public final class PowerAnimations {
 
   private static ResourceLocation id(String name) {
     return ResourceLocation.fromNamespaceAndPath(SuperSerumMod.MODID, name);
+  }
+
+  private static boolean showsInFirstPerson(AbstractClientPlayer player) {
+    State state = STATES.get(player);
+    return (
+      state != null &&
+      (state.firstPersonTicks > 0 ||
+        state.current == Anim.CARRY_ARMS ||
+        state.current == Anim.CARRY_SHOULDERS ||
+        state.current == Anim.CARRY_OVERHEAD)
+    );
   }
 }

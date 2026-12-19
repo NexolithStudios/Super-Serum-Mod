@@ -30,6 +30,17 @@
       "text": "book.superserummod.superium_codex.machines.crystallizer.page1.text",
       "title1": "",
       "title2": ""
+    },
+    {
+      "type": "superserummod:crystallizing_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:crystallizing/refined_superium",
+      "text": "book.superserummod.superium_codex.machines.crystallizer.page2.text",
+      "title1": "",
+      "title2": ""
     }
   ],
   "parents": [

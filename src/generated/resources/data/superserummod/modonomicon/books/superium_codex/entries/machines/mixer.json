@@ -30,6 +30,17 @@
       "text": "book.superserummod.superium_codex.machines.mixer.page1.text",
       "title1": "",
       "title2": ""
+    },
+    {
+      "type": "superserummod:mixing_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:mixing/superium_solution",
+      "text": "book.superserummod.superium_codex.machines.mixer.page2.text",
+      "title1": "",
+      "title2": ""
     }
   ],
   "parents": [

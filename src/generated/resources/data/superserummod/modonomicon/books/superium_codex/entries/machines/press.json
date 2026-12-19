@@ -30,6 +30,17 @@
       "text": "book.superserummod.superium_codex.machines.press.page1.text",
       "title1": "",
       "title2": ""
+    },
+    {
+      "type": "superserummod:pressing_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:pressing/superium_powder",
+      "text": "book.superserummod.superium_codex.machines.press.page2.text",
+      "title1": "",
+      "title2": ""
     }
   ],
   "show_when_any_parent_unlocked": false,

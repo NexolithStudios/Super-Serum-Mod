@@ -42,6 +42,7 @@
   "gui.superserummod.crystallizer.solution": "Superium Solution: %s / %s mB",
 
   "key.categories.superserummod": "Super Serum",
+  "key.superserummod.debug_menu": "Open Debug Menu",
   "key.superserummod.ability_1": "Ability Slot 1",
   "key.superserummod.ability_2": "Ability Slot 2",
   "key.superserummod.ability_3": "Ability Slot 3",
@@ -49,10 +50,14 @@
   "key.superserummod.speed_down": "Speed Level Down",
   "key.superserummod.speed_scroll": "Speed Level (hold + scroll)",
   "key.superserummod.speed_wheel": "Speedster Wheel (hold / tap)",
+  "key.superserummod.remnant_wheel": "Time Remnant Commands",
+  "key.superserummod.swarm_climb": "Swarm Climb",
+  "key.superserummod.swarm_transfer": "Swarm Transfer",
 
   "hud.superserummod.speed_level": "Speed Lv %s/%s",
 
   "screen.superserummod.speed_wheel": "Speedster Abilities",
+  "screen.superserummod.remnant_wheel": "Time Remnant",
 
   "tooltip.superserummod.serum": "Inject with an Injector (serum in offhand)",
 
@@ -68,9 +73,36 @@
   "message.superserummod.serum.neutralized": "Your powers fade away",
   "message.superserummod.needs_speed": "Turn on Super Speed first",
   "message.superserummod.phasing_stuck": "Can't stop phasing inside a block - walk out first",
+  "message.superserummod.strength_off": "Turn on Super Strength to lift mobs",
+  "message.superserummod.laser_overheated": "Your eyes are overheating!",
+  "message.superserummod.rewind_cooldown": "Rewind recharging: %s s",
+  "message.superserummod.remnant_cooldown": "Time Remnant recharging: %s s",
+  "message.superserummod.no_remnant": "No Time Remnant out",
+  "message.superserummod.remnant_evil": "Something came through the portal... and it isn't on your side",
+  "message.superserummod.remnant_evil_refuses": "Your Evil Remnant won't listen!",
+  "message.superserummod.swarm_needs_power": "Turn on Swarm first",
+  "message.superserummod.swarm_no_room": "No room to pull yourself together",
+  "message.superserummod.swarm_transfer_aim": "Look where you want to land, then press %s again to fly there (left click cancels)",
+  "message.superserummod.swarm_transfer_needs_body": "Transfer needs Swarm on, in your voxel body",
+  "message.superserummod.swarm_transfer_nowhere": "Can't land there",
+  "message.superserummod.swarm_smother_on": "Smothering %s - left click to let go",
+  "message.superserummod.swarm_smother_cant": "Can't smother that",
 
   "speed_ability.superserummod.phasing": "Phasing",
-  "speed_ability.superserummod.slow_motion": "Slow Motion",
+  "speed_ability.superserummod.time_remnant": "Time Remnant",
   "speed_ability.superserummod.lightning": "Lightning",
-  "speed_ability.superserummod.tornado": "Tornado"
+  "speed_ability.superserummod.tornado": "Tornado",
+  "speed_ability.superserummod.rewind": "Rewind",
+
+  "remnant_command.superserummod.follow": "Follow",
+  "remnant_command.superserummod.go_to": "Go To",
+  "remnant_command.superserummod.attack": "Attack",
+  "remnant_command.superserummod.attack_target": "Attack: %s",
+  "remnant_command.superserummod.defend": "Defend",
+  "remnant_command.superserummod.switch": "Switch Places",
+  "remnant_command.superserummod.dismiss": "Dismiss",
+
+  "entity.superserummod.time_remnant": "Time Remnant",
+  "entity.superserummod.time_portal": "Time Portal",
+  "entity.superserummod.evil_time_remnant": "Evil Time Remnant"
 }

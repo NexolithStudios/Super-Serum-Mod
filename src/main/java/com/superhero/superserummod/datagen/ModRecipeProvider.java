@@ -226,6 +226,13 @@ public class ModRecipeProvider extends RecipeProvider {
 
     centrifuging(
       output,
+      "flight",
+      Items.PHANTOM_MEMBRANE,
+      SerumItem.create(Power.FLIGHT),
+      0.1f
+    );
+    centrifuging(
+      output,
       "super_speed",
       Items.SUGAR,
       SerumItem.create(Power.SUPER_SPEED),
@@ -236,13 +243,6 @@ public class ModRecipeProvider extends RecipeProvider {
       "super_strength",
       Items.BLAZE_POWDER,
       SerumItem.create(Power.SUPER_STRENGTH),
-      0.1f
-    );
-    centrifuging(
-      output,
-      "flight",
-      Items.PHANTOM_MEMBRANE,
-      SerumItem.create(Power.FLIGHT),
       0.1f
     );
     centrifuging(
@@ -258,6 +258,13 @@ public class ModRecipeProvider extends RecipeProvider {
       Items.ENDER_EYE,
       SerumItem.create(Power.LASER_EYES),
       0.1f
+    );
+    centrifuging(
+      output,
+      "swarm",
+      ModItems.SWARM_CATALYST.get(),
+      SerumItem.create(Power.SWARM),
+      0.25f
     );
     centrifuging(
       output,

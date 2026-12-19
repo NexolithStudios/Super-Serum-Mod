@@ -10,11 +10,12 @@ import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 /** Speedster abilities picked from the radial wheel while Super Speed is on */
 public enum SpeedAbility implements StringRepresentable {
   PHASING(true, 0xFF8FD3FF),
-  SLOW_MOTION(true, 0xFFB0FFB0),
+  TIME_REMNANT(false, 0xFFB98CFF),
   LIGHTNING(false, 0xFFFFE066),
-  TORNADO(true, 0xFFD8D8D8);
+  TORNADO(true, 0xFFD8D8D8),
+  REWIND(false, 0xFFFFB347);
 
-  public static final int WHEEL_SLOTS = 5; // one spare slot for a future ability
+  public static final int WHEEL_SLOTS = 5;
 
   public static final Codec<SpeedAbility> CODEC = StringRepresentable.fromEnum(
     SpeedAbility::values

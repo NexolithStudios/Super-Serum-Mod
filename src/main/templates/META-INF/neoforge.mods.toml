@@ -1,19 +1,19 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/Killer88967/Super-Serum-Mod/issues"
+issueTrackerURL="https://github.com/NexolithStudios/Super-Serum-Mod/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="https://github.com/Killer88967/Super-Serum-Mod"
+displayURL="https://github.com/NexolithStudios/Super-Serum-Mod"
 #logoFile="superserummod.png"
-authors="Killer88967, Donik"
+authors="Nexolith Studios"
 description='''
 Dig deep for rare Superium ore, crush it in the Hydraulic Press, and refine it into the base of powerful super serums.
 
-This mod is subjected to change.
+This mod is subject to change.
 '''
 
 [[mixins]]

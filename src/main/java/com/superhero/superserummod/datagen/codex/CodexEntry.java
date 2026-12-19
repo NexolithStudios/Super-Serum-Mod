@@ -12,6 +12,7 @@ import com.mojang.datafixers.util.Pair;
 import com.superhero.superserummod.SuperSerumMod;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
 
 public class CodexEntry extends EntryProvider {
@@ -87,6 +88,36 @@ public class CodexEntry extends EntryProvider {
 
   public CodexEntry crafting(String text, String recipe) {
     return crafting(text, recipe, null);
+  }
+
+  /** One or two machine recipes, drawn the machine's way. Recipe ids without the namespace */
+  public CodexEntry machine(
+    ResourceLocation pageType,
+    String text,
+    String recipe1,
+    String recipe2
+  ) {
+    pages.add(() -> {
+      page(nextPage(), () -> {
+        var model = MachineRecipePageModel.create(pageType)
+          .withRecipeId1(SuperSerumMod.MODID + ":" + recipe1)
+          .withText(context().pageText());
+        if (recipe2 != null) {
+          model.withRecipeId2(SuperSerumMod.MODID + ":" + recipe2);
+        }
+        return model;
+      });
+      pageText(text);
+    });
+    return this;
+  }
+
+  public CodexEntry machine(
+    ResourceLocation pageType,
+    String text,
+    String recipe
+  ) {
+    return machine(pageType, text, recipe, null);
   }
 
   private String nextPage() {

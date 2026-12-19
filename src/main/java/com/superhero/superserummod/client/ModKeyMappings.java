@@ -12,9 +12,13 @@ public final class ModKeyMappings {
   // Z / V / B: unused by vanilla (X and C are the creative hotbar keys)
   public static final KeyMapping[] SLOTS = {
     slot(0, GLFW.GLFW_KEY_Z),
-    slot(1, GLFW.GLFW_KEY_N),
+    slot(1, GLFW.GLFW_KEY_V),
     slot(2, GLFW.GLFW_KEY_B),
   };
+  public static final KeyMapping DEBUG_MENU = key(
+    "debug_menu",
+    GLFW.GLFW_KEY_F6
+  );
   public static final KeyMapping SPEED_UP = key(
     "speed_up",
     GLFW.GLFW_KEY_EQUAL
@@ -30,6 +34,18 @@ public final class ModKeyMappings {
   public static final KeyMapping SPEED_WHEEL = key(
     "speed_wheel",
     GLFW.GLFW_KEY_R
+  );
+  public static final KeyMapping REMNANT_WHEEL = key(
+    "remnant_wheel",
+    GLFW.GLFW_KEY_G
+  );
+  public static final KeyMapping SWARM_CLIMB = key(
+    "swarm_climb",
+    GLFW.GLFW_KEY_H
+  );
+  public static final KeyMapping SWARM_TRANSFER = key(
+    "swarm_transfer",
+    GLFW.GLFW_KEY_J
   );
 
   private ModKeyMappings() {}
@@ -58,9 +74,13 @@ public final class ModKeyMappings {
     for (KeyMapping mapping : SLOTS) {
       event.register(mapping);
     }
+    event.register(DEBUG_MENU);
     event.register(SPEED_UP);
     event.register(SPEED_DOWN);
     event.register(SPEED_SCROLL);
     event.register(SPEED_WHEEL);
+    event.register(REMNANT_WHEEL);
+    event.register(SWARM_CLIMB);
+    event.register(SWARM_TRANSFER);
   }
 }

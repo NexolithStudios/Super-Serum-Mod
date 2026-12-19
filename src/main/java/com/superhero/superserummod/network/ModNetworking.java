@@ -1,6 +1,7 @@
 package com.superhero.superserummod.network;
 
 import com.superhero.superserummod.power.PlayerPowers;
+import com.superhero.superserummod.power.SwarmState;
 import com.superhero.superserummod.registry.ModAttachments;
 import java.util.List;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -46,6 +47,36 @@ public final class ModNetworking {
       ThrowPayload.STREAM_CODEC,
       ThrowPayload::handle
     );
+    registrar.playToServer(
+      DebugActionPayload.TYPE,
+      DebugActionPayload.STREAM_CODEC,
+      DebugActionPayload::handle
+    );
+    registrar.playToServer(
+      RemnantCommandPayload.TYPE,
+      RemnantCommandPayload.STREAM_CODEC,
+      RemnantCommandPayload::handle
+    );
+    registrar.playToClient(
+      RemnantSwitchPayload.TYPE,
+      RemnantSwitchPayload.STREAM_CODEC,
+      RemnantSwitchPayload::handle
+    );
+    registrar.playToClient(
+      SwarmStatePayload.TYPE,
+      SwarmStatePayload.STREAM_CODEC,
+      SwarmStatePayload::handle
+    );
+    registrar.playToClient(
+      SwarmBurstPayload.TYPE,
+      SwarmBurstPayload.STREAM_CODEC,
+      SwarmBurstPayload::handle
+    );
+    registrar.playToServer(
+      SwarmActionPayload.TYPE,
+      SwarmActionPayload.STREAM_CODEC,
+      SwarmActionPayload::handle
+    );
   }
 
   public static SyncPowersPayload powersPayload(Player player) {
@@ -71,6 +102,7 @@ public final class ModNetworking {
       sendIfSupported(viewer, payload);
     }
     sendIfSupported(player, payload); // in case they aren't in the list yet (just logged in)
+    syncSwarm(player);
   }
 
   /** Only sends to connections that have our mod (skips mock/fake players and vanilla clients) */
@@ -81,5 +113,44 @@ public final class ModNetworking {
     if (player.connection != null && player.connection.hasChannel(payload)) {
       PacketDistributor.sendToPlayer(player, payload);
     }
+  }
+
+  public static SwarmStatePayload swarmPayload(Player player) {
+    SwarmState state = player.getData(ModAttachments.SWARM);
+    return new SwarmStatePayload(
+      player.getId(),
+      state.mode.ordinal(),
+      state.target,
+      state.pos,
+      state.duration
+    );
+  }
+
+  /** An explosion just burst this swarm apart (everyone who can see it) */
+  public static void sendSwarmBurst(ServerPlayer player) {
+    SwarmBurstPayload payload = new SwarmBurstPayload(player.getId());
+    for (ServerPlayer viewer : player
+      .serverLevel()
+      .getChunkSource()
+      .chunkMap.getPlayers(player.chunkPosition(), false)) {
+      if (viewer != player) {
+        sendIfSupported(viewer, payload);
+      }
+    }
+    sendIfSupported(player, payload);
+  }
+
+  /** Sends a player's swarm state to themselves and everyone who can see them */
+  public static void syncSwarm(ServerPlayer player) {
+    SwarmStatePayload payload = swarmPayload(player);
+    for (ServerPlayer viewer : player
+      .serverLevel()
+      .getChunkSource()
+      .chunkMap.getPlayers(player.chunkPosition(), false)) {
+      if (viewer != player) {
+        sendIfSupported(viewer, payload);
+      }
+    }
+    sendIfSupported(player, payload);
   }
 }

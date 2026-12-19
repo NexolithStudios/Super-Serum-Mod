@@ -60,3 +60,7 @@ All 16 x 16 PNG, transparent background, vanilla-style pixel art.
    Keep it as it is (milky white liquid, single texture, no tint).
    Just make sure the new Superium Serum is clearly different
    from it at a glance in the hotbar.
+
+4. swarm_catalyst.png
+   ------------------
+   Just make it something.

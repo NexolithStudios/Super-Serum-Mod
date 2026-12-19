@@ -19,6 +19,17 @@
       "text": "book.superserummod.superium_codex.serums.neutralizer.page0.text",
       "title": "book.superserummod.superium_codex.serums.neutralizer.page0.title",
       "use_markdown_in_title": false
+    },
+    {
+      "type": "superserummod:centrifuging_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:centrifuging/neutralizer",
+      "text": "book.superserummod.superium_codex.serums.neutralizer.page1.text",
+      "title1": "",
+      "title2": ""
     }
   ],
   "parents": [

@@ -54,9 +54,22 @@ public final class AbilityHud implements LayeredDraw.Layer {
         graphics.fill(
           barX,
           barY,
-          barX + (int) (40 * charge),
+          barX + (int) (40 * LaserRenderer.heat()),
           barY + 3,
           charge > 1f ? 0xFFFFFFFF : ACTIVE
+        );
+      }
+
+      if (slot.orElse(null) == Power.LASER_EYES && LaserRenderer.heat() > 0f) {
+        int barX = x + mc.font.width(line) + 4;
+        int barY = y + i * 11 + 3;
+        graphics.fill(barX, barY, barX + 40, barY + 3, 0xFF333333);
+        graphics.fill(
+          barX,
+          barY,
+          barX + (int) (40 * LaserRenderer.heat()),
+          barY + 3,
+          LaserRenderer.overheated() ? 0xFFFF3030 : 0xFFFF9030
         );
       }
     }

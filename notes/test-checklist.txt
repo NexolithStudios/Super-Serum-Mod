@@ -1,0 +1,279 @@
+SUPER SERUM MOD - IN-GAME TEST CHECKLIST
+
+How to use this:
+  - Go top to bottom. Tick [x] when something works, write a short note when it doesn't.
+  - When something breaks, write down: what you did, what you expected, what happened.
+  - A screenshot or short clip helps a lot. For crashes or weird errors, send
+    logs/latest.log (and crash-reports/ if the game crashed).
+  - Test in a Creative test world first, then repeat the important parts in Survival.
+
+
+======================================================================
+0. SETUP
+======================================================================
+[ ] Game starts with no errors; "Super Serum Mod" shows in the Mods list
+[ ] Controls > Key Binds has a "Super Serum" category with all the keys below
+
+Default keys:
+  Z / V / B ........ Ability slot 1 / 2 / 3
+  R ................ Speedster wheel (hold = open wheel, tap = reuse last ability)
+  G ................ Time Remnant commands (hold, point, release)
+  = / - ............ Speed level up / down
+  Left Alt + scroll  Speed level
+  H ................ Swarm climb (blob)
+  J ................ Swarm transfer (aim, then J again)
+  F6 ............... Debug menu (only works for allowed accounts)
+
+Handy command (needs cheats/op):
+  /superserum power add @s <power>      flight, super_speed, super_jump,
+                                        super_strength, laser_eyes, swarm
+  /superserum power remove @s <power>
+  /superserum power list @s
+  /superserum power clear @s
+
+Notes:
+  - You have 3 ability slots. A new power goes into the first empty slot.
+  - Powers switch OFF when you log out (you keep owning them).
+  - The HUD shows which power is in which slot.
+
+
+======================================================================
+1. WORLD, ORE AND MACHINES
+======================================================================
+[ ] Superium Ore and Deepslate Superium Ore generate underground
+[ ] Mining ore drops Raw Superium (Fortune works)
+[ ] Crafting parts: Iron Gear, Copper Coil, Heating Element, Pressure Piston,
+    Machine Casing, Superium Circuit, Glass Vial
+[ ] All 4 machines craft and place: Hydraulic Press, Mixer, Crystallizer, Centrifuge
+[ ] Machines face the way you placed them, models look right (no purple/black)
+[ ] Each machine's GUI opens, shows progress, and accepts items by hand AND by hopper
+[ ] Hydraulic Press: Raw Superium -> Superium Powder
+[ ] Mixer: makes Superium Solution (bucket works, fluid shows in the GUI)
+[ ] Crystallizer: makes Refined Superium / Superium Catalyst
+[ ] Centrifuge: makes serums; sometimes a serum comes out botched (that's intended)
+[ ] Machine animations play while working and stop when idle
+[ ] Breaking a machine drops it and its contents
+
+
+======================================================================
+2. THE SUPERIUM CODEX
+======================================================================
+[ ] Codex item crafts / opens
+[ ] Every category and entry opens; no missing text (no "superserummod.xxx" keys)
+[ ] NEW: machine recipe pages - shows inputs, arrow, machine, output,
+    and a botch-chance note on Centrifuge pages. Check every machine page:
+      [ ] Pressing   [ ] Mixing   [ ] Crystallizing   [ ] Centrifuging
+[ ] Swarm serum's Centrifuge page exists (that recipe was missing before)
+[ ] Pages don't overlap or run off the edge
+
+
+======================================================================
+3. SERUMS
+======================================================================
+[ ] Injector: hold a serum in your OFFHAND, use the Injector -> "You gained X!"
+[ ] Injecting a power you already have -> "You already have X"
+[ ] Botched serum -> "The serum was unstable..." and you get no power
+[ ] Too many powers -> "Serum Overload! Your body rejects it"
+[ ] Neutralizer Serum -> "Your powers fade away" and all powers are gone
+[ ] Swarm Catalyst craft (echo shards, totems, nether star) works
+
+
+======================================================================
+4. FLIGHT (toggle)
+======================================================================
+[ ] Slot key turns it ON/OFF with a message
+[ ] Fly in all directions; flying pose/animation looks right
+[ ] FOV change while flying feels OK
+[ ] Turning it off mid-air -> you fall (normal fall damage)
+[ ] Works in the Nether and the End too
+
+
+======================================================================
+5. SUPER SPEED (toggle) + PASSIVES
+======================================================================
+[ ] ON/OFF works; speed level shows on the HUD (Lv 1-10)
+[ ] =, - and Left Alt+scroll change the level; level 10 is VERY fast
+[ ] Speedster legs/running pose look right at high speed
+[ ] Speed trail / particles show
+[ ] Walk straight up full blocks while running
+[ ] Water running: sprint fast onto water -> you run across it
+[ ] NEW: Lava running from speed level 6: sprint across lava,
+    no fire damage while running, lava particles under your feet
+[ ] Below level 6 you sink into lava like normal
+[ ] Dodge: at higher levels some hits miss you
+
+
+======================================================================
+6. SPEEDSTER WHEEL (Super Speed must be ON)
+======================================================================
+[ ] Hold R -> wheel opens with 5 slots; release on one to use it
+[ ] Tap R -> reuses the last ability
+[ ] Using the wheel with speed OFF -> "Turn on Super Speed first"
+
+  PHASING (toggle)
+  [ ] Walk through walls; screen effect shows
+  [ ] Trying to turn it off inside a block -> "Can't stop phasing..." message
+  [ ] Turning off in the open works
+
+  LIGHTNING (tap)
+  [ ] Throws a bolt where you aim; hits mobs; short cooldown
+
+  TORNADO (toggle)
+  [ ] Mobs/items around you get pulled into a spinning ring
+  [ ] Turning it off drops them
+
+  NEW - REWIND (tap)
+  [ ] Run around for a few seconds, take some damage, then use Rewind
+  [ ] You zip back along your path (~0.75 s) with sparks
+  [ ] You end up where you were ~5 s ago, health restored to what it was
+  [ ] You take no damage during the rewind, fire is put out, no fall damage
+  [ ] Using it again within 30 s -> "Rewind recharging: X s"
+  [ ] Going through a portal clears the history (can't rewind across dimensions)
+
+  NEW - TIME REMNANT (tap)  - see section 12
+
+
+======================================================================
+7. SUPER JUMP (charge)
+======================================================================
+[ ] Hold the slot key -> "Charging Super Jump...", charge pose plays
+[ ] Release -> launch height matches charge %
+[ ] Landing: no fall damage, landing animation, shockwave on big jumps
+[ ] Jump-rise animation does NOT play while flying
+
+
+======================================================================
+8. SUPER STRENGTH (toggle)
+======================================================================
+[ ] ON/OFF works; hits harder and mines faster while ON
+[ ] Right-click a mob with an EMPTY hand -> you lift it overhead
+    (strength must be ON - if OFF you get "Turn on Super Strength to lift mobs")
+[ ] Try different sizes: chicken, pig, cat, sheep, cow, villager - carry pose looks right
+[ ] Right-click again (empty hand) -> throw it
+[ ] First person: carried mob shows correctly in your view
+[ ] Ground slam: jump, then SNEAK in the air -> slam down, shockwave on landing
+[ ] Other players see the carry and slam correctly
+
+
+======================================================================
+9. LASER EYES (hold)
+======================================================================
+[ ] Hold the slot key -> beams from your eyes to where you look
+[ ] Damages mobs, melts/burns blocks
+[ ] Heat bar fills; at max -> "Your eyes are overheating!" and it stops
+[ ] Heat cools down after you let go
+[ ] Beams look right from 3rd person and to other players
+
+
+======================================================================
+10. SWARM (toggle)
+======================================================================
+Body
+[ ] Turn ON: a ripple runs head to feet, tiles flip off and become 3D cubes;
+    you keep your shape and walk around as a voxel version of yourself
+[ ] Second layer (hat, jacket, sleeves) floats a little off the body
+[ ] Walking, swinging, flying and power animations all show on the voxel body
+[ ] Sprinting: voxels peel off your arms, legs and head and catch up again
+[ ] Big fall (6+ blocks): voxels splash across the ground and flow back
+[ ] Getting hit knocks voxels off the side you were hit from
+[ ] Explosion (TNT/creeper): the whole body bursts apart and rebuilds
+[ ] Turn OFF: the cubes flatten back into skin feet first, no blink at the end
+[ ] First person: your empty hand is voxels; held items still show
+
+Getting around
+[ ] SNEAK: folds into a small cube (head on top); fits through a 1-block hole
+[ ] Stop sneaking in a 1-block tunnel -> "No room..."; it unfolds when you get out
+[ ] Walk into iron bars / a fence / a closed door / a trapdoor / a slab / a chest:
+    you stream through to the other side
+[ ] H: blob form - crawl up walls and along ceilings where you look
+    (jump = up, sneak = down), no fall damage; H again to stand back up
+[ ] J: sparkles show where you'd land (red = can't); J again: voxels fly in arcs
+    and rebuild you there (up to 50 blocks). Left click while aiming cancels
+
+Fighting and protection
+[ ] Left click a mob: the voxels wrap around it, it can't move or hit you,
+    loses a heart every 2 s; left click again to let go
+[ ] Can't smother the Ender Dragon, Wither or Warden
+[ ] Arrows, tridents, snowballs, fireballs fly straight through you
+[ ] Falls do half damage and never kill (you keep half a heart)
+[ ] Explosions never kill you either
+
+Other
+[ ] Works with Phasing on at the same time (no glitched rendering)
+[ ] Other players see every form and effect
+[ ] Turning Swarm off as a cube/blob/smothering turns you back into a player
+
+======================================================================
+11. ANIMATIONS (general)
+======================================================================
+[ ] No pose fights: flying + carrying, jumping + slamming, swarm + anything
+[ ] Animations look the same to you and to other players
+[ ] No arms/legs stuck in a pose after turning a power off
+
+
+======================================================================
+12. NEW - TIME REMNANT (speedster wheel)
+======================================================================
+Entrance
+[ ] Use Time Remnant -> a blue ring portal opens behind you
+    (spinning, tunnel effect, lightning around the edge)
+[ ] A copy of you (your skin, blue, flickering) sprints out and stops beside you
+[ ] The portal snaps shut after it comes through
+[ ] With a wall right behind you, it still works (the portal opens closer)
+
+While it's out
+[ ] It follows you, runs when you sprint, catches up if you get far away
+[ ] You can't hurt it; mobs can, and it hits back
+[ ] Only one at a time; it leaves by itself after 60 s
+[ ] After it's gone: 60 s cooldown -> "Time Remnant recharging: X s"
+
+Command wheel (hold G, point, release)
+[ ] G with no remnant out -> "No Time Remnant out"
+[ ] Gold outline shows its current order; seconds left in the middle
+[ ] FOLLOW - back at your side
+[ ] GO TO - runs to the block you're looking at and stays there
+[ ] ATTACK - label shows who (what you aim at, else the nearest player/hostile mob);
+    it attacks, then goes back to following when the target dies
+[ ] DEFEND - stays close and attacks anything that hits you or targets you
+[ ] SWITCH PLACES - portals open in front of you both, your keys lock for ~1 s,
+    you both walk in and come out of each other's portal
+[ ] DISMISS - it waves at you, turns, runs into a new portal, the portal closes
+[ ] Using Time Remnant on the wheel again also sends it away (same goodbye)
+
+Evil Remnant (10% chance on summon - spam summon in creative to find one)
+[ ] Portal is RED, the copy glows RED, message says it isn't on your side
+[ ] It attacks you (in Survival); about 15 hearts, no armor - beatable
+[ ] G wheel won't open for it; using the ability again doesn't dismiss it
+[ ] Killing it drops 1-3 Refined Superium + XP
+[ ] If you survive 60 s it leaves through a red portal
+[ ] Its death message says "Evil Time Remnant"
+
+Edge cases
+[ ] Log out with it out -> gone when you log back in
+[ ] Die with it out -> it vanishes
+[ ] Go through a Nether portal -> it vanishes
+[ ] Server restart -> no leftover remnants or portals
+
+
+======================================================================
+13. MULTIPLAYER
+======================================================================
+[ ] Two players: each sees the other's powers, poses, trails and effects
+[ ] Each player's Time Remnant only takes orders from its owner
+[ ] Remnant ATTACK on another player works (PvP) - and never on its owner
+[ ] No rubber-banding while speeding, phasing, rewinding or switching places
+
+
+======================================================================
+14. DEBUG MENU (F6) - only for allowed accounts
+======================================================================
+[ ] F6 opens/closes it for an allowed account; does nothing for others
+[ ] Log tab shows recent warnings/errors - screenshot it when something breaks
+
+
+======================================================================
+KNOWN / NOT DONE YET (don't report these)
+======================================================================
+  - Swarm evolution (mob forms, disguises, boat, carrying blocks, wings)
+  - Final serum liquid colours (waiting on new textures)
+  - Some placeholder models/textures (see placeholder-models.txt / missing-texutres.txt)

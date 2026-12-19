@@ -10,6 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -43,24 +45,42 @@ public final class PowerEvents {
     if (event.getEntity() instanceof ServerPlayer player) {
       PowerActivation.tick(player);
       Phasing.tick(player);
-      SlowMotion.tick(player);
       Tornado.tick(player);
+      TimeRewind.tick(player);
       SuperJumpBehavior.tick(player);
+      StrengthCarry.tickCarrier(player);
+      LaserEyes.tick(player);
+      SwarmForm.tick(player);
     }
   }
 
   @SubscribeEvent
   public static void onServerTick(ServerTickEvent.Post event) {
-    SlowMotion.restoreProjectiles();
     StrengthCarry.tick();
+    TimeRemnants.tickSwaps();
   }
 
   @SubscribeEvent
   public static void onIncomingDamage(LivingIncomingDamageEvent event) {
     if (event.getEntity() instanceof ServerPlayer player) {
       SpeedPassives.tryDodge(player, event);
+      SpeedPassives.blockFire(player, event);
       Phasing.onIncomingDamage(player, event);
+      TimeRewind.onIncomingDamage(player, event);
+      SwarmForm.onIncomingDamage(player, event);
     }
+  }
+
+  @SubscribeEvent
+  public static void onDamage(LivingDamageEvent.Pre event) {
+    if (event.getEntity() instanceof ServerPlayer player) {
+      SwarmForm.onDamage(player, event);
+    }
+  }
+
+  @SubscribeEvent
+  public static void onProjectileImpact(ProjectileImpactEvent event) {
+    SwarmForm.onProjectileImpact(event);
   }
 
   @SubscribeEvent
@@ -82,6 +102,10 @@ public final class PowerEvents {
       PowerActivation.deactivateAll(player);
       SuperJumpBehavior.clear(player);
       StrengthBehavior.clear(player);
+      LaserEyes.clear(player);
+      TimeRewind.clear(player);
+      TimeRemnants.clear(player);
+      SwarmForm.clear(player);
     }
   }
 
@@ -112,6 +136,7 @@ public final class PowerEvents {
         viewer,
         ModNetworking.powersPayload(target)
       );
+      ModNetworking.sendIfSupported(viewer, ModNetworking.swarmPayload(target));
     }
   }
 

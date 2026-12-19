@@ -1,6 +1,8 @@
 package com.superhero.superserummod.test;
 
 import com.superhero.superserummod.SuperSerumMod;
+import com.superhero.superserummod.entity.TimePortal;
+import com.superhero.superserummod.entity.TimeRemnant;
 import com.superhero.superserummod.power.*;
 import com.superhero.superserummod.power.behavior.SpeedBehavior;
 import com.superhero.superserummod.power.behavior.SuperJumpBehavior;
@@ -11,14 +13,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -284,39 +288,6 @@ public final class PowerTests {
 
   @GameTest(template = "empty")
   @SuppressWarnings("removal")
-  public static void slowMotionSlowsMobsAndArrows(GameTestHelper helper) {
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
-    player.setPos(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
-    player.getData(ModAttachments.POWERS).grant(Power.SUPER_SPEED);
-    PowerActivation.setActive(player, Power.SUPER_SPEED, true);
-
-    Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
-    Arrow arrow = helper.spawn(EntityType.ARROW, new BlockPos(1, 2, 1));
-    arrow.setDeltaMovement(1, 0, 0);
-
-    SpeedAbilities.use(player, SpeedAbility.SLOW_MOTION);
-    SlowMotion.tick(player);
-    helper.assertTrue(
-      zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
-      "Nearby mobs should be slowed"
-    );
-    helper.assertTrue(
-      arrow.getDeltaMovement().length() < 0.5,
-      "Arrows should be slowed"
-    );
-
-    SpeedAbilities.use(player, SpeedAbility.SLOW_MOTION); // switch off
-    SlowMotion.restoreProjectiles();
-    helper.assertTrue(
-      arrow.getDeltaMovement().length() > 0.9,
-      "Arrows should speed back up"
-    );
-    helper.assertTrue(!arrow.isNoGravity(), "Arrows should fall again");
-    helper.succeed();
-  }
-
-  @GameTest(template = "empty")
-  @SuppressWarnings("removal")
   public static void lightningHitsWhatYouLookAt(GameTestHelper helper) {
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
     player.setPos(helper.absoluteVec(new Vec3(0.5, 1, 1.5)));
@@ -464,6 +435,374 @@ public final class PowerTests {
         CarryPose.OVERHEAD,
       "Zombies get lifted overhead"
     );
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty")
+  @SuppressWarnings("removal")
+  public static void laserEyesBurnAndOverheat(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.setPos(helper.absoluteVec(new Vec3(0.5, 1, 1.5)));
+    player.setYRot(-90f); // look along +X
+    player.setYHeadRot(-90f);
+    player.setXRot(0f);
+    player.getData(ModAttachments.POWERS).grant(Power.LASER_EYES);
+    Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 1, 1));
+
+    PowerActivation.setActive(player, Power.LASER_EYES, true);
+    PowerActivation.tick(player);
+    helper.assertTrue(
+      zombie.getHealth() < zombie.getMaxHealth(),
+      "The beam should hurt the zombie"
+    );
+    helper.assertTrue(
+      zombie.getRemainingFireTicks() > 0,
+      "The beam should set it on fire"
+    );
+
+    for (int i = 0; i < 101; i++) {
+      LaserEyes.tick(player);
+    }
+    helper.assertTrue(
+      !player.getData(ModAttachments.POWERS).isActive(Power.LASER_EYES),
+      "Firing too long should overheat and shut it off"
+    );
+
+    PowerActivation.setActive(player, Power.LASER_EYES, true);
+    LaserEyes.tick(player);
+    helper.assertTrue(
+      !player.getData(ModAttachments.POWERS).isActive(Power.LASER_EYES),
+      "Can't fire again until it cools down"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty")
+  @SuppressWarnings("removal")
+  public static void rewindGoesBackAndHeals(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.setGameMode(GameType.SURVIVAL);
+    player.getData(ModAttachments.POWERS).grant(Power.SUPER_SPEED);
+    PowerActivation.setActive(player, Power.SUPER_SPEED, true);
+
+    Vec3 start = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+    player.teleportTo(start.x, start.y, start.z);
+    TimeRewind.tick(player); // remembered: here, full health
+    player.teleportTo(start.x + 1, start.y, start.z + 1);
+    player.setHealth(5f);
+    TimeRewind.tick(player);
+
+    SpeedAbilities.use(player, SpeedAbility.REWIND);
+    for (int i = 0; i < 20; i++) {
+      TimeRewind.tick(player);
+    }
+    helper.assertTrue(
+      player.position().distanceTo(start) < 0.01,
+      "Rewind should go back to the start"
+    );
+    helper.assertTrue(
+      player.getHealth() == player.getMaxHealth(),
+      "Rewind should heal back"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty", timeoutTicks = 60)
+  public static void timePortalClosesItself(GameTestHelper helper) {
+    TimePortal portal = TimePortal.open(
+      helper.getLevel(),
+      helper.absoluteVec(new Vec3(1.5, 1, 1.5)),
+      0,
+      20,
+      false
+    );
+    helper.assertTrue(portal != null && portal.isAlive(), "Portal should open");
+    helper.runAfterDelay(25, () -> {
+      helper.assertTrue(portal.isRemoved(), "Portal should close by itself");
+      helper.succeed();
+    });
+  }
+
+  @GameTest(template = "empty", timeoutTicks = 150)
+  @SuppressWarnings("removal")
+  public static void timeRemnantSummonsAndDismisses(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.getData(ModAttachments.POWERS).grant(Power.SUPER_SPEED);
+    PowerActivation.setActive(player, Power.SUPER_SPEED, true);
+    Vec3 start = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+    player.teleportTo(start.x, start.y, start.z);
+
+    TimeRemnants.summon(player, false);
+    TimeRemnant remnant = TimeRemnants.get(player);
+    helper.assertTrue(remnant != null, "Time Remnant should appear");
+    helper.assertTrue(
+      remnant.script() == TimeRemnant.Script.ENTER,
+      "It should run in through a portal"
+    );
+
+    helper.runAfterDelay(50, () -> {
+      helper.assertTrue(
+        remnant.script() == TimeRemnant.Script.NONE,
+        "The entrance should finish"
+      );
+      SpeedAbilities.use(player, SpeedAbility.TIME_REMNANT);
+      helper.assertTrue(
+        remnant.script() == TimeRemnant.Script.EXIT,
+        "Using it again should start the exit"
+      );
+    });
+    helper.runAfterDelay(125, () -> {
+      helper.assertTrue(remnant.isRemoved(), "It should leave after waving");
+      SpeedAbilities.use(player, SpeedAbility.TIME_REMNANT);
+      helper.assertTrue(
+        TimeRemnants.get(player) == null,
+        "It should be on cooldown"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(template = "empty", timeoutTicks = 100)
+  @SuppressWarnings("removal")
+  public static void timeRemnantFollowsCommands(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.getData(ModAttachments.POWERS).grant(Power.SUPER_SPEED);
+    PowerActivation.setActive(player, Power.SUPER_SPEED, true);
+    Vec3 start = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+    player.teleportTo(start.x, start.y, start.z);
+    SpeedAbilities.use(player, SpeedAbility.TIME_REMNANT);
+
+    helper.runAfterDelay(50, () -> {
+      TimeRemnant remnant = TimeRemnants.get(player);
+      Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 1, 3));
+      TimeRemnants.command(
+        player,
+        RemnantCommand.ATTACK,
+        zombie.getId(),
+        BlockPos.ZERO
+      );
+      helper.assertTrue(
+        remnant.getTarget() == zombie,
+        "Attack should target the zombie"
+      );
+
+      TimeRemnants.command(
+        player,
+        RemnantCommand.ATTACK,
+        player.getId(),
+        BlockPos.ZERO
+      );
+      helper.assertTrue(
+        remnant.getTarget() == zombie,
+        "It must never be told to attack its owner"
+      );
+
+      TimeRemnants.command(player, RemnantCommand.DEFEND, -1, BlockPos.ZERO);
+      helper.assertTrue(
+        remnant.mode() == TimeRemnant.Mode.DEFEND &&
+          remnant.getTarget() == null,
+        "Defend resets the target"
+      );
+
+      TimeRemnants.command(player, RemnantCommand.DISMISS, -1, BlockPos.ZERO);
+      helper.assertTrue(
+        remnant.script() == TimeRemnant.Script.EXIT,
+        "Dismiss should start the exit"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(template = "empty", timeoutTicks = 120)
+  @SuppressWarnings("removal")
+  public static void timeRemnantSwitchesPlaces(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.getData(ModAttachments.POWERS).grant(Power.SUPER_SPEED);
+    PowerActivation.setActive(player, Power.SUPER_SPEED, true);
+    Vec3 start = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+    player.teleportTo(start.x, start.y, start.z);
+    SpeedAbilities.use(player, SpeedAbility.TIME_REMNANT);
+
+    helper.runAfterDelay(50, () -> {
+      TimeRemnant remnant = TimeRemnants.get(player);
+      remnant.moveTo(start.x + 3, start.y, start.z + 3, 0, 0);
+      Vec3 remnantSpot = remnant.position();
+      TimeRemnants.command(player, RemnantCommand.SWITCH, -1, BlockPos.ZERO);
+      helper.assertTrue(
+        remnant.script() == TimeRemnant.Script.SWITCH,
+        "Switch should start"
+      );
+
+      helper.runAfterDelay(TimeRemnant.SWITCH_END + 5, () -> {
+        helper.assertTrue(
+          player.position().distanceTo(remnantSpot) < 2,
+          "Player should come out by the remnant's old spot"
+        );
+        helper.assertTrue(
+          remnant.position().distanceTo(start) < 3,
+          "Remnant should come out by the player's old spot"
+        );
+        helper.succeed();
+      });
+    });
+  }
+
+  @GameTest(template = "empty", timeoutTicks = 100)
+  @SuppressWarnings("removal")
+  public static void evilRemnantHuntsItsSummoner(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.getData(ModAttachments.POWERS).grant(Power.SUPER_SPEED);
+    PowerActivation.setActive(player, Power.SUPER_SPEED, true);
+    Vec3 start = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+    player.teleportTo(start.x, start.y, start.z);
+
+    TimeRemnants.summon(player, true);
+    TimeRemnant remnant = TimeRemnants.get(player);
+    helper.assertTrue(
+      remnant != null && remnant.isEvil(),
+      "An evil remnant should appear"
+    );
+    helper.assertTrue(remnant.getMaxHealth() == 30, "It should have 30 health");
+
+    helper.runAfterDelay(50, () -> {
+      helper.assertTrue(
+        remnant.getTarget() == player,
+        "It should go after its summoner"
+      );
+
+      TimeRemnants.command(player, RemnantCommand.DISMISS, -1, BlockPos.ZERO);
+      SpeedAbilities.use(player, SpeedAbility.TIME_REMNANT);
+      helper.assertTrue(
+        remnant.script() == TimeRemnant.Script.NONE,
+        "It must ignore orders and dismissal"
+      );
+
+      remnant.hurt(player.damageSources().playerAttack(player), 100);
+      helper.assertTrue(
+        remnant.isDeadOrDying(),
+        "Its summoner should be able to kill it"
+      );
+      helper.succeed();
+    });
+  }
+
+  @SuppressWarnings("removal")
+  private static ServerPlayer swarmPlayer(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.getData(ModAttachments.POWERS).grant(Power.SWARM);
+    PowerActivation.setActive(player, Power.SWARM, true);
+    Vec3 start = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+    player.teleportTo(start.x, start.y, start.z);
+    return player;
+  }
+
+  @GameTest(template = "empty")
+  public static void swarmCubeWaitsForRoom(GameTestHelper helper) {
+    ServerPlayer player = swarmPlayer(helper);
+
+    player.setShiftKeyDown(true);
+    SwarmForm.tick(player);
+    helper.assertTrue(
+      SwarmForm.mode(player) == SwarmState.Mode.CUBE,
+      "Sneaking should fold into the cube"
+    );
+    helper.assertTrue(
+      player.getBbHeight() < 0.7f,
+      "The cube's hitbox should be small"
+    );
+
+    helper.setBlock(new BlockPos(0, 2, 0), Blocks.STONE); // a ceiling 1 block up
+    player.setShiftKeyDown(false);
+    SwarmForm.tick(player);
+    helper.assertTrue(
+      SwarmForm.mode(player) == SwarmState.Mode.CUBE,
+      "Can't unfold without room"
+    );
+
+    helper.setBlock(new BlockPos(0, 2, 0), Blocks.AIR);
+    SwarmForm.tick(player);
+    helper.assertTrue(
+      SwarmForm.mode(player) == SwarmState.Mode.BODY,
+      "Unfolds once there's room"
+    );
+    helper.assertTrue(player.getBbHeight() > 1.5f, "Full size again");
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty")
+  public static void swarmSmothersAMob(GameTestHelper helper) {
+    ServerPlayer player = swarmPlayer(helper);
+    Pig pig = helper.spawn(EntityType.PIG, new BlockPos(1, 1, 0));
+
+    SwarmForm.smother(player, pig.getId());
+    helper.assertTrue(
+      SwarmForm.mode(player) == SwarmState.Mode.SMOTHER,
+      "Left click on a mob should smother it"
+    );
+
+    helper.succeedWhen(() -> {
+      SwarmForm.tick(player); // mock players don't tick on their own
+      helper.assertTrue(
+        pig.getHealth() < pig.getMaxHealth(),
+        "The mob should be losing health"
+      );
+    });
+  }
+
+  @GameTest(template = "empty")
+  public static void swarmTransferRebuildsThere(GameTestHelper helper) {
+    ServerPlayer player = swarmPlayer(helper);
+    BlockPos dest = helper.absolutePos(new BlockPos(3, 1, 0));
+
+    SwarmForm.startTransfer(player, dest);
+    helper.assertTrue(
+      SwarmForm.mode(player) == SwarmState.Mode.TRANSFER,
+      "Transfer should start"
+    );
+
+    helper.succeedWhen(() -> {
+      SwarmForm.tick(player);
+      helper.assertTrue(
+        SwarmForm.mode(player) == SwarmState.Mode.BODY,
+        "The body should rebuild"
+      );
+      helper.assertTrue(
+        player.position().distanceTo(Vec3.atBottomCenterOf(dest)) < 0.01,
+        "...at the transfer spot"
+      );
+    });
+  }
+
+  @GameTest(template = "empty")
+  public static void swarmFallsAndBlastsNeverKill(GameTestHelper helper) {
+    ServerPlayer player = swarmPlayer(helper);
+    player.setHealth(4f);
+
+    // a fresh mock player is spawn-protected, so feed the damage events straight to the swarm
+    DamageContainer fall = new DamageContainer(
+      player.damageSources().fall(),
+      100f
+    );
+    LivingIncomingDamageEvent incoming = new LivingIncomingDamageEvent(
+      player,
+      fall
+    );
+    SwarmForm.onIncomingDamage(player, incoming);
+    helper.assertTrue(incoming.getAmount() == 50f, "Falls do half damage");
+    LivingDamageEvent.Pre hit = new LivingDamageEvent.Pre(player, fall);
+    SwarmForm.onDamage(player, hit);
+    helper.assertTrue(hit.getNewDamage() <= 3f, "A fall leaves half a heart");
+
+    DamageContainer arrow = new DamageContainer(
+      player.damageSources().arrow(null, null),
+      5f
+    );
+    LivingIncomingDamageEvent shot = new LivingIncomingDamageEvent(
+      player,
+      arrow
+    );
+    SwarmForm.onIncomingDamage(player, shot);
+    helper.assertTrue(shot.isCanceled(), "Projectiles pass through the swarm");
     helper.succeed();
   }
 }

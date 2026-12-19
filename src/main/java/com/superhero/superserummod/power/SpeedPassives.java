@@ -20,6 +20,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public final class SpeedPassives {
   // blocks per tick (1 b/t = 20 m/s)
   public static final double WATER_RUN_SPEED = 0.5;
+  public static final double LAVA_RUN_SPEED = 0.9;
+  public static final int LAVA_RUN_LEVEL = 6;
   public static final double RAM_SPEED = 0.8;
   private static final double RAM_DAMAGE = 5.0; // damage per b/t of speed
   private static final double DODGE_MIN_SPEED = 0.3;
@@ -42,12 +44,34 @@ public final class SpeedPassives {
   // ---- water running (called from LivingEntityMixin) ----
 
   public static boolean canRunOnFluid(Player player, FluidState fluid) {
+    if (!isSpeeding(player) || player.isShiftKeyDown()) {
+      // sneak to dive in
+      return false;
+    }
+    if (fluid.is(FluidTags.WATER)) {
+      return horizontalSpeed(player) >= WATER_RUN_SPEED;
+    }
+    return fluid.is(FluidTags.LAVA) && isLavaRunning(player);
+  }
+
+  /** Fast enough (and high enough level) to cross lava without burning */
+  public static boolean isLavaRunning(Player player) {
     return (
-      fluid.is(FluidTags.WATER) &&
       isSpeeding(player) &&
-      !player.isShiftKeyDown() && // sneak to dive in
-      horizontalSpeed(player) >= WATER_RUN_SPEED
+      player.getData(ModAttachments.POWERS).speedLevel() >= LAVA_RUN_LEVEL &&
+      horizontalSpeed(player) >= LAVA_RUN_SPEED
     );
+  }
+
+  /** Lava, fire and burning can't touch you while you're lava running */
+  public static void blockFire(
+    ServerPlayer player,
+    LivingIncomingDamageEvent event
+  ) {
+    if (event.getSource().is(DamageTypeTags.IS_FIRE) && isLavaRunning(player)) {
+      event.setCanceled(true);
+      player.clearFire(); // touching lava lights you before it hurts you
+    }
   }
 
   // ---- speed damage (server, every tick while Super Speed is on) ----

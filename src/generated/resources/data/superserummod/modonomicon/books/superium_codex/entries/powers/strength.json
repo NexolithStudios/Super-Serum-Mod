@@ -1,0 +1,58 @@
+{
+  "background_u_index": 0,
+  "background_v_index": 0,
+  "category": "powers",
+  "description": "book.superserummod.superium_codex.powers.strength.description",
+  "hide_while_locked": false,
+  "icon": {
+    "item": "minecraft:blaze_powder"
+  },
+  "name": "book.superserummod.superium_codex.powers.strength.name",
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "show_title_separator": true,
+      "text": "book.superserummod.superium_codex.powers.strength.page0.text",
+      "title": "book.superserummod.superium_codex.powers.strength.page0.title",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "modonomicon:text",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "show_title_separator": true,
+      "text": "book.superserummod.superium_codex.powers.strength.page1.text",
+      "title": "book.superserummod.superium_codex.powers.strength.page1.title",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "modonomicon:text",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "show_title_separator": true,
+      "text": "book.superserummod.superium_codex.powers.strength.page2.text",
+      "title": "book.superserummod.superium_codex.powers.strength.page2.title",
+      "use_markdown_in_title": false
+    }
+  ],
+  "parents": [
+    {
+      "draw_arrow": true,
+      "entry": "powers/keys",
+      "line_enabled": true,
+      "line_reversed": false
+    }
+  ],
+  "show_when_any_parent_unlocked": false,
+  "sort_number": 5,
+  "x": 2,
+  "y": -1
+}

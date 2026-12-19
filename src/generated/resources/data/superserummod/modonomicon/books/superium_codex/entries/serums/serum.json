@@ -19,6 +19,42 @@
       "text": "book.superserummod.superium_codex.serums.serum.page0.text",
       "title": "book.superserummod.superium_codex.serums.serum.page0.title",
       "use_markdown_in_title": false
+    },
+    {
+      "type": "superserummod:centrifuging_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:centrifuging/flight",
+      "recipe_id_2": "superserummod:centrifuging/super_speed",
+      "text": "book.superserummod.superium_codex.serums.serum.page1.text",
+      "title1": "",
+      "title2": ""
+    },
+    {
+      "type": "superserummod:centrifuging_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:centrifuging/super_jump",
+      "recipe_id_2": "superserummod:centrifuging/super_strength",
+      "text": "book.superserummod.superium_codex.serums.serum.page2.text",
+      "title1": "",
+      "title2": ""
+    },
+    {
+      "type": "superserummod:centrifuging_recipe",
+      "anchor": "",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "recipe_id_1": "superserummod:centrifuging/laser_eyes",
+      "recipe_id_2": "superserummod:centrifuging/swarm",
+      "text": "book.superserummod.superium_codex.serums.serum.page3.text",
+      "title1": "",
+      "title2": ""
     }
   ],
   "show_when_any_parent_unlocked": false,

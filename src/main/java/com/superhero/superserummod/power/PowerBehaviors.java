@@ -17,9 +17,11 @@ public final class PowerBehaviors {
       BEHAVIORS.put(power, new DebugBehavior(power));
     }
     BEHAVIORS.put(Power.FLIGHT, new FlightBehavior());
+    BEHAVIORS.put(Power.LASER_EYES, new LaserEyesBehavior());
     BEHAVIORS.put(Power.SUPER_SPEED, new SpeedBehavior());
     BEHAVIORS.put(Power.SUPER_JUMP, new SuperJumpBehavior());
     BEHAVIORS.put(Power.SUPER_STRENGTH, new StrengthBehavior());
+    BEHAVIORS.put(Power.SWARM, new SwarmBehavior());
   }
 
   private PowerBehaviors() {}

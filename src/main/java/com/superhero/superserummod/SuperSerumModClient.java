@@ -1,9 +1,16 @@
 package com.superhero.superserummod;
 
 import com.superhero.superserummod.client.*;
+import com.superhero.superserummod.client.codex.MachineRecipePageRenderer;
+import com.superhero.superserummod.client.debug.DebugLogAppender;
+import com.superhero.superserummod.client.debug.DebugMenu;
 import com.superhero.superserummod.client.renderer.SonicBoomRenderer;
+import com.superhero.superserummod.client.renderer.TimePortalRenderer;
+import com.superhero.superserummod.client.renderer.TimeRemnantRenderer;
+import com.superhero.superserummod.client.swarm.SwarmRenderer;
 import com.superhero.superserummod.item.MachineBlockItem;
 import com.superhero.superserummod.registry.ModBlockEntities;
+import com.superhero.superserummod.registry.ModEntities;
 import com.superhero.superserummod.registry.ModFluids;
 import com.superhero.superserummod.registry.ModItems;
 import com.superhero.superserummod.registry.ModMenuTypes;
@@ -56,21 +63,37 @@ public class SuperSerumModClient {
     );
     NeoForge.EVENT_BUS.addListener(FlightPose::onRenderPost);
     NeoForge.EVENT_BUS.addListener(SonicBoomRenderer::onRenderLevelStage);
+    NeoForge.EVENT_BUS.addListener(LaserRenderer::onClientTick);
+    NeoForge.EVENT_BUS.addListener(LaserRenderer::onRenderLevelStage);
     NeoForge.EVENT_BUS.addListener(SpeedEffects::onClientTick);
     NeoForge.EVENT_BUS.addListener(SpeedEffects::onComputeFov);
     NeoForge.EVENT_BUS.addListener(SpeedControls::onClientTick);
     NeoForge.EVENT_BUS.addListener(SpeedControls::onMouseScroll);
     NeoForge.EVENT_BUS.addListener(SpeedMovement::onPlayerTick);
     NeoForge.EVENT_BUS.addListener(SpeedWheel::onClientTick);
+    NeoForge.EVENT_BUS.addListener(SpeedPose::onClientTick);
     NeoForge.EVENT_BUS.addListener(PhasingEffects::onClientTick);
     NeoForge.EVENT_BUS.addListener(PhasingEffects::onRenderPre);
     NeoForge.EVENT_BUS.addListener(PhasingEffects::onRenderPost);
     NeoForge.EVENT_BUS.addListener(PhasingEffects::onBlockOverlay);
-    NeoForge.EVENT_BUS.addListener(SlowMotionEffects::onRenderGui);
     NeoForge.EVENT_BUS.addListener(StrengthControls::onInteract);
     NeoForge.EVENT_BUS.addListener(PowerAnimations::onClientTick);
     NeoForge.EVENT_BUS.addListener(CarryRender::onRenderPre);
     NeoForge.EVENT_BUS.addListener(CarryRender::onRenderPost);
+    NeoForge.EVENT_BUS.addListener(SwarmRenderer::onRenderLevelStage);
+    NeoForge.EVENT_BUS.addListener(
+      EventPriority.HIGHEST,
+      SwarmRenderer::onRenderPlayerPre
+    );
+    NeoForge.EVENT_BUS.addListener(SwarmRenderer::onRenderArm);
+    NeoForge.EVENT_BUS.addListener(DebugMenu::onClientTick);
+    NeoForge.EVENT_BUS.addListener(RemnantWheel::onClientTick);
+    NeoForge.EVENT_BUS.addListener(SwitchWalk::onMovementInput);
+    NeoForge.EVENT_BUS.addListener(SwitchWalk::onClientTick);
+    NeoForge.EVENT_BUS.addListener(SwarmControls::onClientTick);
+    NeoForge.EVENT_BUS.addListener(SwarmControls::onPlayerTick);
+    NeoForge.EVENT_BUS.addListener(SwarmControls::onInteract);
+    NeoForge.EVENT_BUS.addListener(SwarmControls::onMovementInput);
   }
 
   private static void registerScreens(RegisterMenuScreensEvent event) {
@@ -86,6 +109,14 @@ public class SuperSerumModClient {
   private static void registerRenderers(
     EntityRenderersEvent.RegisterRenderers event
   ) {
+    event.registerEntityRenderer(
+      ModEntities.TIME_REMNANT.get(),
+      TimeRemnantRenderer::new
+    );
+    event.registerEntityRenderer(
+      ModEntities.TIME_PORTAL.get(),
+      TimePortalRenderer::new
+    );
     // the model, animation and texture are found by the block entity's name
     event.registerBlockEntityRenderer(
       ModBlockEntities.HYDRAULIC_PRESS.get(),
@@ -104,6 +135,7 @@ public class SuperSerumModClient {
   }
 
   private static void clientSetup(FMLClientSetupEvent event) {
+    DebugLogAppender.install();
     ItemBlockRenderTypes.setRenderLayer(
       ModFluids.SUPERIUM_SOLUTION.get(),
       RenderType.translucent()
@@ -113,6 +145,7 @@ public class SuperSerumModClient {
       RenderType.translucent()
     );
     event.enqueueWork(PowerAnimations::register);
+    event.enqueueWork(MachineRecipePageRenderer::register);
   }
 
   private static void registerClientExtensions(
